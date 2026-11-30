@@ -3,3 +3,6 @@ openai
 python-dotenv
 fastembed
 numpy
+qdrant-client[fastembed]
+pypdf
+gTTS

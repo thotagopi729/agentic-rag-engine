@@ -1,25 +1,20 @@
-"""Persistent memory system to store user preferences and important facts."""
-
-import os
 from pathlib import Path
 
-MEMORY_PATH = Path(__file__).resolve().with_name("user_memory.txt")
+MEMORY_PATH = Path(__file__).parent / "user_memory.txt"
+
 
 def load_memory() -> str:
-    """Reads saved user memories and preferences."""
-    if MEMORY_PATH.exists():
-        text = MEMORY_PATH.read_text(encoding="utf-8").strip()
-        if text:
-            return text
-    return "No prior user memory recorded."
+    if not MEMORY_PATH.exists():
+        return ""
+    return MEMORY_PATH.read_text(encoding="utf-8").strip()
 
-def save_memory(new_info: str):
-    """Appends new important user facts to memory."""
-    if not new_info or not new_info.strip():
+
+def save_memory(fact: str) -> None:
+    fact = fact.strip()
+    if not fact:
         return
     existing = load_memory()
-    if existing == "No prior user memory recorded.":
-        updated = f"- {new_info.strip()}"
-    else:
-        updated = f"{existing}\n- {new_info.strip()}"
-    MEMORY_PATH.write_text(updated, encoding="utf-8")
+    lines = existing.splitlines() if existing else []
+    if fact not in lines:
+        lines.append(fact)
+        MEMORY_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")

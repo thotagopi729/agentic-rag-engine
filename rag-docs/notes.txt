@@ -146,3 +146,45 @@ List of AI-assisted software development tools
 Rational agent
 Robotic process automation
 Software agent
+
+
+---
+THOTA GOPI SAI — CANDIDATE PROFILE & RESUME
+Role: B.Tech AIML Student | Aspiring AI/ML & Generative AI Engineer
+Location: Vadimukkala, Ponnur, Andhra Pradesh
+Contact: +91 9030904108 | thotagopi628@gmail.com
+LinkedIn: https://linkedin.com/in/thota-gopi-sai-99b654387
+GitHub: https://github.com/thotagopi729
+
+Professional Summary:
+B.Tech AIML student with hands-on experience building and deploying Generative AI, Retrieval-Augmented Generation (RAG), and Deep Learning applications using Python, SQL, Qdrant, FastEmbed, and CNNs. Seeking an entry-level AI/ML or Generative AI Engineer role.
+
+Technical Skills:
+- Programming & Databases: Python, SQL, MySQL
+- Generative AI & RAG: RAG, Agentic Tool Calling, Prompt Engineering, Qdrant, FastEmbed (bge-small-en-v1.5), Groq API (Whisper STT), gTTS
+- ML & Deep Learning: Classification, Regression, CNNs, Image Classification, Data Preprocessing, Model Evaluation
+- Libraries & Tools: Pandas, NumPy, Scikit-learn, Matplotlib, Streamlit, pypdf, Git, GitHub, VS Code, Jupyter Notebook, Google Colab
+
+Academic Projects:
+1. Agentic RAG Engine | Voice & Multi-Document AI (https://github.com/thotagopi729/agentic-rag-engine)
+Technologies: Python, Streamlit, Groq API, Qdrant, FastEmbed, pypdf, gTTS
+- Built and deployed a Streamlit Agentic RAG app supporting PDF/TXT/MD uploads with overlapping chunking and persistent Qdrant indexing via FastEmbed (BAAI/bge-small-en-v1.5).
+- Implemented autonomous Groq tool-calling (Auto Agent mode) to route queries across Qdrant retrieval, user memory, and general chat.
+- Added a 0.60 cosine similarity guardrail to prevent hallucinations and integrated voice I/O via Groq Whisper (STT) and gTTS (TTS).
+
+2. Pneumonia Detection | Chest X-Ray Classification
+Technologies: Python, Convolutional Neural Network (CNN), NumPy, Matplotlib
+- Built a chest X-ray image classification pipeline using a Convolutional Neural Network (CNN) to detect pneumonia.
+- Preprocessed the medical image dataset and implemented an end-to-end CNN training and evaluation workflow (accuracy, confusion matrix).
+
+Training:
+AI & ML Training Program | ExcelR Edtech Pvt. Ltd. (June 2025 - July 2025 | Online)
+- Practiced Python data preprocessing and completed guided classification and regression exercises from data prep through model evaluation.
+
+Education:
+- B.Tech - AIML | R V Institute of Technology, Guntur (Sep 2023 - May 2027 Expected) | CGPA: 8.2
+- Intermediate (MPC) | P.B.N College, Nidubrole (April 2023) | 83.7%
+- SSC | St. Thomas Kerala E.M. High School, Ponnur (February 2020) | CGPA: 10.0/10.0
+
+Certifications:
+AI & ML Training Program - ExcelR Edtech Pvt. Ltd. | Claude 101 - Anthropic | Claude Code 101 - Anthropic

@@ -1,29 +1,67 @@
-import numpy as np
-from fastembed import TextEmbedding
-from chunker import chunk_text
+import uuid
 from pathlib import Path
+import streamlit as st
+from fastembed import TextEmbedding
+from qdrant_client import QdrantClient
+from qdrant_client.models import Distance, PointStruct, VectorParams
+from chunker import chunk_text
 
-text = (Path(__file__).parent / "notes.txt").read_text(encoding="utf-8")
-chunks = chunk_text(text)
-
-model = TextEmbedding("BAAI/bge-small-en-v1.5")
-chunk_vectors = np.array(list(model.passage_embed(chunks)))
-print("Embedded", len(chunks), "chunks")
-
-
-def search(question, k=3):
-    q = np.array(list(model.query_embed(question)))[0]
-    scores = chunk_vectors @ q / (
-        np.linalg.norm(chunk_vectors, axis=1) * np.linalg.norm(q)
-    )
-    top = np.argsort(scores)[::-1][:k]
-    return [(float(scores[i]), chunks[i]) for i in top]
+COLLECTION = "knowledge_base"
+DB_PATH = str(Path(__file__).parent / "qdrant_db")
+NOTES_PATH = Path(__file__).parent / "notes.txt"
 
 
-if __name__ == "__main__":
-    while True:
-        question = input("\nAsk (or 'quit'): ")
-        if question == "quit":
-            break
-        for score, chunk in search(question):
-            print(f"\n[{score:.3f}] {chunk[:300]}")
+@st.cache_resource
+def get_embedder() -> TextEmbedding:
+    return TextEmbedding("BAAI/bge-small-en-v1.5")
+
+
+@st.cache_resource
+def get_client() -> QdrantClient:
+    client = QdrantClient(path=DB_PATH)
+    if not client.collection_exists(COLLECTION):
+        client.create_collection(
+            collection_name=COLLECTION,
+            vectors_config=VectorParams(size=384, distance=Distance.COSINE),
+        )
+        if NOTES_PATH.exists():
+            add_document(NOTES_PATH.read_text(encoding="utf-8"), "notes.txt", _client=client)
+    return client
+
+
+def add_document(text: str, source_name: str, _client: QdrantClient | None = None) -> int:
+    chunks = chunk_text(text)
+    if not chunks:
+        return 0
+
+    client = _client or get_client()
+    embedder = get_embedder()
+    vectors = list(embedder.passage_embed(chunks))
+
+    points = [
+        PointStruct(
+            id=str(uuid.uuid4()),
+            vector=vec.tolist(),
+            payload={"text": chunk, "source": source_name},
+        )
+        for chunk, vec in zip(chunks, vectors)
+    ]
+    client.upsert(collection_name=COLLECTION, points=points)
+    return len(chunks)
+
+
+def search(question: str, k: int = 3) -> list[tuple[float, str]]:
+    client = get_client()
+    embedder = get_embedder()
+    query_vec = next(embedder.query_embed(question)).tolist()
+
+    results = client.query_points(
+        collection_name=COLLECTION,
+        query=query_vec,
+        limit=k,
+    ).points
+
+    return [
+        (hit.score, f"[{hit.payload.get('source', 'doc')}] {hit.payload.get('text', '')}")
+        for hit in results
+    ]

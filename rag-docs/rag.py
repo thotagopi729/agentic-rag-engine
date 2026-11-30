@@ -4,6 +4,11 @@ import io
 from gtts import gTTS
 from dotenv import load_dotenv
 from openai import OpenAI
+import sys
+from pathlib import Path
+
+if str(Path(__file__).parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).parent))
 from memory import load_memory, save_memory
 from search import search
 

@@ -123,26 +123,34 @@ def agent_reply(question: str, history: list[dict]) -> str:
     final_resp = client.chat.completions.create(model=MODEL, temperature=0.2, messages=msgs)
     return final_resp.choices[0].message.content
 
-def transcribe_audio(audio_file) -> str:
-    transcription = client.audio.transcriptions.create(
-        file=("voice.wav", audio_file.getvalue()),
-        model="whisper-large-v3-turbo",
-    )
+def transcribe_audio(audio_file, language: str = "en") -> str:
+    kwargs = {
+        "file": ("voice.wav", audio_file.getvalue()),
+        "model": "whisper-large-v3-turbo",
+    }
+    if language != "auto":
+        kwargs["language"] = language
+    if language == "en":
+        kwargs["prompt"] = "Technical terms: RAG, Qdrant, Groq, Streamlit, FastEmbed, Python, AIML."
+
+    transcription = client.audio.transcriptions.create(**kwargs)
     return transcription.text.strip()
 
-def make_spoken_summary(answer_text: str) -> str:
+
+def make_spoken_summary(answer_text: str, language: str = "en") -> str:
+    lang_hint = {"en": "English", "te": "Telugu", "hi": "Hindi"}.get(language, "English")
     resp = client.chat.completions.create(
         model=MODEL,
         temperature=0.4,
-        max_tokens=180,
+        max_tokens=320,
         messages=[
             {
                 "role": "system",
                 "content": (
-                    "Summarize this answer into 3 to 4 short, natural spoken sentences "
+                    f"Summarize this answer in {lang_hint} into 3 to 4 complete, natural spoken sentences "
                     "as if a tutor is explaining it out loud. "
                     "Use transitions like 'First,', 'Next,', 'Finally,'. "
-                    "No markdown, no bullets, no URLs, and no [1] citations."
+                    "Do not cut off mid-sentence. No markdown, no bullets, no URLs, and no [1] citations."
                 ),
             },
             {"role": "user", "content": answer_text[:1500]},
@@ -151,8 +159,9 @@ def make_spoken_summary(answer_text: str) -> str:
     return resp.choices[0].message.content.strip()
 
 
-def text_to_speech(text: str) -> bytes:
-    tts = gTTS(text=text, lang="en")
+def text_to_speech(text: str, language: str = "en") -> bytes:
+    tts_lang = "en" if language == "auto" else language
+    tts = gTTS(text=text, lang=tts_lang, tld="co.in" if tts_lang == "en" else "com", slow=False)
     buf = io.BytesIO()
     tts.write_to_fp(buf)
     return buf.getvalue()

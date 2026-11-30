@@ -18,6 +18,9 @@ st.caption("Attach PDF/TXT files with +, type your question, or speak using the 
 # Sidebar controls
 mode = st.sidebar.radio("Mode", ["Auto (Agent)", "Strict Document RAG", "General chat"])
 voice_reply = st.sidebar.toggle("Speak replies (TTS)", value=True)
+LANG_OPTIONS = {"English": "en", "Telugu": "te", "Hindi": "hi", "Auto-detect": "auto"}
+voice_lang_label = st.sidebar.selectbox("Voice Language", list(LANG_OPTIONS.keys()))
+voice_lang = LANG_OPTIONS[voice_lang_label]
 
 st.sidebar.divider()
 if st.sidebar.button("Clear Chat", use_container_width=True):
@@ -65,7 +68,7 @@ if submission:
 
     if submission.audio:
         with st.spinner("Transcribing voice..."):
-            question = transcribe_audio(submission.audio)
+            question = transcribe_audio(submission.audio, language=voice_lang)
     elif submission.text:
         question = submission.text.strip()
 
@@ -97,8 +100,8 @@ if question or uploaded_names:
         if voice_reply and not reply.startswith("Error:"):
             try:
                 with st.spinner("Generating voice..."):
-                    spoken_text = make_spoken_summary(reply)
-                    st.audio(text_to_speech(spoken_text), format="audio/mp3", autoplay=True)
+                    spoken_text = make_spoken_summary(reply, language=voice_lang)
+                    st.audio(text_to_speech(spoken_text, language=voice_lang), format="audio/mp3", autoplay=True)
             except Exception as tts_err:
                 st.caption(f"Voice unavailable right now: {tts_err}")
     st.session_state.history.append(("assistant", reply))
